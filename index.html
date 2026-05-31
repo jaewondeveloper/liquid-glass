@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Liquid Glass — JS 굴절 + CSS 글래스</title>
+    <meta
+      name="description"
+      content="Snell 법칙 기반 displacement map과 backdrop-filter로 구현한 Liquid Glass 데모"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <!-- JS가 per-panel 필터를 #glass-filter-root defs에 생성 -->
+    <svg id="glass-filter-root" class="svg-filters" aria-hidden="true">
+      <defs>
+        <filter id="glass-chromatic" x="-5%" y="-5%" width="110%" height="110%">
+          <feOffset in="SourceGraphic" dx="-1.5" dy="0" result="r" />
+          <feOffset in="SourceGraphic" dx="0" dy="0" result="g" />
+          <feOffset in="SourceGraphic" dx="1.5" dy="0" result="b" />
+          <feColorMatrix in="r" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red" />
+          <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green" />
+          <feColorMatrix in="b" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue" />
+          <feBlend in="red" in2="green" mode="screen" result="rg" />
+          <feBlend in="rg" in2="blue" mode="screen" />
+        </filter>
+      </defs>
+    </svg>
+
+    <div class="scene" aria-hidden="true">
+      <div class="scene__blob scene__blob--1"></div>
+      <div class="scene__blob scene__blob--2"></div>
+      <div class="scene__blob scene__blob--3"></div>
+      <div class="scene__grid"></div>
+      <p class="scene__watermark">LIQUID</p>
+      <p class="scene__watermark scene__watermark--2">GLASS</p>
+    </div>
+
+    <header class="top">
+      <div class="glass glass--nav" data-refract data-strength="0.85">
+        <a class="logo" href="#">Liquid<span>Glass</span></a>
+        <nav class="nav">
+          <a href="#layers">레이어</a>
+          <a href="#demo">데모</a>
+          <a href="https://news.hada.io/topic?id=21762" target="_blank" rel="noopener">GeekNews</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="glass glass--hero" data-refract data-strength="1.15" data-bezel="0.45">
+          <span class="badge">JS Refraction · Snell's Law</span>
+          <h1>CSS로 만든<br /><em>Liquid Glass</em></h1>
+          <p class="lead">
+            <a href="https://news.hada.io/topic?id=21762" target="_blank" rel="noopener">GeekNews #21762</a>
+            스타일에 <strong>JavaScript 굴절 맵</strong>을 더해, 둥근 유리 표면의
+            법선·굴절각을 픽셀 단위로 계산합니다.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--fill" href="#layers">효과 살펴보기</a>
+            <a class="btn btn--line" href="#compat">호환성</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="layers">
+        <div class="wrap">
+          <p class="eyebrow">Layers</p>
+          <h2>유리를 만드는 5가지 레이어</h2>
+          <p class="section-lead">
+            반사광·블러·색상은 CSS, 굴절은 JS가 생성한 고해상도 displacement map을
+            SVG <code>feDisplacementMap</code>에 연결합니다.
+          </p>
+
+          <div class="layer-grid">
+            <article class="layer-card">
+              <div class="glass glass--layer glass--specular-only">
+                <h3>1. Specular Highlights</h3>
+                <p>inset <code>box-shadow</code>를 겹쳐 가장자리 반사광을 표현합니다.</p>
+              </div>
+            </article>
+
+            <article class="layer-card">
+              <div class="glass glass--layer glass--blur-only">
+                <h3>2. Blur</h3>
+                <p><code>backdrop-filter: blur(10px)</code> — 배경만 살짝 흐리게.</p>
+              </div>
+            </article>
+
+            <article class="layer-card">
+              <div class="glass glass--layer glass--color-only">
+                <h3>3. Color Filter</h3>
+                <p><code>contrast(88%) saturate(115%)</code>로 채도를 살립니다.</p>
+              </div>
+            </article>
+
+            <article class="layer-card">
+              <div class="glass glass--layer" data-refract data-strength="1.2">
+                <h3>4. Refraction (JS)</h3>
+                <p>Snell 법칙 + 둥근 직사각형 돔 높이장으로 displacement map을 생성합니다.</p>
+              </div>
+            </article>
+
+            <article class="layer-card layer-card--wide">
+              <div class="glass glass--layer" data-refract data-strength="1">
+                <h3>5. All Combined</h3>
+                <p>반사광 + 약한 블러 + 색상 + JS 굴절 + 미세 리플을 한 패널에 적용한 결과입니다.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--demo" id="demo">
+        <div class="wrap">
+          <p class="eyebrow">Demo</p>
+          <h2>실제 UI에 쓰는 패널</h2>
+          <div class="demo-row">
+            <div class="glass glass--card" data-refract>
+              <h3>대시보드 위젯</h3>
+              <dl class="stats">
+                <div><dt>활성 사용자</dt><dd>12,480</dd></div>
+                <div><dt>전환율</dt><dd>4.2%</dd></div>
+                <div><dt>응답 시간</dt><dd>128ms</dd></div>
+              </dl>
+            </div>
+            <div class="glass glass--card glass--chromatic" data-refract data-strength="0.9">
+              <h3>색수차 + 굴절</h3>
+              <p>
+                JS 굴절 맵과 <code>#glass-chromatic</code> 필터를 함께 적용한
+                패널입니다.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--compat" id="compat">
+        <div class="wrap">
+          <div class="glass glass--notice" data-refract data-strength="0.75">
+            <h2>호환성 &amp; 성능</h2>
+            <ul>
+              <li>
+                <strong>Chrome</strong> — SVG <code>backdrop-filter</code> + JS
+                displacement map으로 굴절이 동작합니다.
+              </li>
+              <li>
+                <strong>Safari / Firefox</strong> — 굴절은 제한되며 블러·반사광만
+                적용됩니다.
+              </li>
+              <li>
+                리사이즈·스크롤 시 맵을 다시 계산하므로, 패널 수가 많으면 GPU
+                부하에 유의하세요.
+              </li>
+            </ul>
+            <p class="credit">
+              <a href="https://github.com/jaewondeveloper/liquid-glass" target="_blank" rel="noopener">GitHub</a>
+              ·
+              <a href="https://news.hada.io/topic?id=21762" target="_blank" rel="noopener">GeekNews</a>
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        HTML + CSS + JS (vanilla) ·
+        <a href="https://github.com/jaewondeveloper/liquid-glass">jaewondeveloper/liquid-glass</a>
+      </p>
+    </footer>
+
+    <script src="js/refraction.js"></script>
+    <script src="js/glass.js"></script>
+  </body>
+</html>
